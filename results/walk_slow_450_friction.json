@@ -1,0 +1,75 @@
+{
+  "checkpoint": "checkpoints/walk_slow/update_00000450",
+  "episodes_per_run": 20,
+  "seed": 10000,
+  "runs": [
+    {
+      "policy": "ppo",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 20000,
+        "mean_reward": 6.1456113,
+        "std_reward": 0.56577766,
+        "min_reward": 4.9426813,
+        "max_reward": 6.787076,
+        "mean_distance": 3.4194908,
+        "mean_forward_velocity": 0.17097454,
+        "mean_episode_length": 1000.0,
+        "mean_energy": 1532.6525,
+        "fall_rate": 0.0,
+        "truncation_rate": 1.0,
+        "success_rate": 0.0,
+        "termination_reasons": {},
+        "wall_time_seconds": 1.322536138,
+        "steps_per_second": 15122.460116851642
+      }
+    },
+    {
+      "policy": "ppo",
+      "scenario": "low_friction",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 18140,
+        "mean_reward": 4.77006,
+        "std_reward": 3.7641313,
+        "min_reward": -3.045805,
+        "max_reward": 7.011337,
+        "mean_distance": 3.180098,
+        "mean_forward_velocity": 0.17289445,
+        "mean_episode_length": 907.0,
+        "mean_energy": 1296.1349,
+        "fall_rate": 0.2,
+        "truncation_rate": 0.8,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "BodyContact": 4
+        },
+        "wall_time_seconds": 1.269400252,
+        "steps_per_second": 14290.213013129289
+      }
+    },
+    {
+      "policy": "ppo",
+      "scenario": "high_friction",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 20000,
+        "mean_reward": 4.602046,
+        "std_reward": 1.1153983,
+        "min_reward": 2.3166215,
+        "max_reward": 6.4572883,
+        "mean_distance": 2.795109,
+        "mean_forward_velocity": 0.13975546,
+        "mean_episode_length": 1000.0,
+        "mean_energy": 1707.7378,
+        "fall_rate": 0.0,
+        "truncation_rate": 1.0,
+        "success_rate": 0.0,
+        "termination_reasons": {},
+        "wall_time_seconds": 1.6184827099999999,
+        "steps_per_second": 12357.252800062352
+      }
+    }
+  ]
+}

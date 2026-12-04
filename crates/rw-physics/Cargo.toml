@@ -1,0 +1,16 @@
+[package]
+name = "rw-physics"
+description = "Deterministic 2D rigid-body physics for the RustWalker humanoid"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rapier2d.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+toml.workspace = true

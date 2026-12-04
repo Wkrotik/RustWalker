@@ -1,0 +1,141 @@
+{
+  "format_version": 1,
+  "algorithm": "ppo",
+  "observation_dim": 17,
+  "action_dim": 4,
+  "update": 370,
+  "environment_steps": 3031040,
+  "episodes": 3218,
+  "backend": "cpu/flex",
+  "seed": 3,
+  "config": {
+    "run": {
+      "name": "walk_speed",
+      "seed": 3,
+      "environments": 16,
+      "rollout_steps": 512,
+      "updates": 200,
+      "checkpoint_every": 10,
+      "log_every": 1,
+      "parallel": true,
+      "device": "cpu",
+      "checkpoint_dir": "checkpoints",
+      "results_dir": "results"
+    },
+    "agent": {
+      "hidden_sizes": [
+        128,
+        128
+      ],
+      "activation": "relu",
+      "initial_log_std": -0.5,
+      "min_log_std": -5.0,
+      "max_log_std": 2.0
+    },
+    "ppo": {
+      "learning_rate": 0.0003,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "entropy_coef": 0.005,
+      "value_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "epochs": 4,
+      "minibatch_size": 256,
+      "normalize_advantages": true,
+      "seed": 3
+    },
+    "environment": {
+      "physics": {
+        "gravity": -9.81,
+        "control_dt": 0.02,
+        "substeps": 4,
+        "solver_iterations": 8,
+        "contact_recycling": false,
+        "humanoid": {
+          "torso": {
+            "width": 0.34,
+            "height": 0.62,
+            "mass": 8.0
+          },
+          "thigh": {
+            "length": 0.42,
+            "radius": 0.07,
+            "mass": 2.0
+          },
+          "shin": {
+            "length": 0.42,
+            "radius": 0.055,
+            "mass": 1.4
+          },
+          "foot": {
+            "length": 0.24,
+            "height": 0.07,
+            "forward_offset": 0.06,
+            "mass": 0.4
+          },
+          "hip": {
+            "min_angle": -1.2,
+            "max_angle": 1.2,
+            "max_torque": 40.0,
+            "viscous_damping": 0.5
+          },
+          "knee": {
+            "min_angle": -1.9,
+            "max_angle": 0.05,
+            "max_torque": 30.0,
+            "viscous_damping": 0.5
+          },
+          "spawn": {
+            "x": 0.0,
+            "hip_angle": 0.06,
+            "knee_angle": -0.12,
+            "clearance": 0.005
+          },
+          "linear_damping": 0.0,
+          "angular_damping": 0.0,
+          "friction": 0.8
+        },
+        "terrain": {
+          "friction": 0.9,
+          "restitution": 0.0,
+          "half_width": 50.0,
+          "thickness": 0.2,
+          "ground_y": 0.0
+        }
+      },
+      "reward": {
+        "forward_progress": 1.0,
+        "velocity_tracking": 4.0,
+        "torso_stability": 1.0,
+        "torso_angular_velocity": 0.05,
+        "energy": 0.0002,
+        "survival": 0.0,
+        "fall": 8.0,
+        "tilt_deadzone": 0.15,
+        "max_forward_speed": 2.0
+      },
+      "episode": {
+        "max_steps": 1000,
+        "max_torso_tilt": 1.1,
+        "min_torso_height": 0.55,
+        "terminate_on_body_contact": true
+      },
+      "observation": {
+        "torso_angle_scale": 3.1415927,
+        "angular_velocity_scale": 10.0,
+        "linear_velocity_scale": 5.0,
+        "joint_angle_scale": 3.1415927,
+        "joint_velocity_scale": 20.0,
+        "target_velocity_scale": 3.0,
+        "clip": 10.0
+      },
+      "reset_noise": {
+        "linear_velocity": 0.0,
+        "angular_velocity": 0.0
+      },
+      "seed": 3,
+      "target_velocity": 0.4
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "checkpoint": "checkpoints/walk_speed/update_00000300",
+  "episodes_per_run": 30,
+  "seed": 10000,
+  "runs": [
+    {
+      "policy": "ppo",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 30,
+        "total_steps": 29438,
+        "mean_reward": -4.990632,
+        "std_reward": 3.1418462,
+        "min_reward": -12.365307,
+        "max_reward": -0.66074055,
+        "mean_distance": 4.575273,
+        "mean_forward_velocity": 0.23195827,
+        "mean_episode_length": 981.26666,
+        "mean_energy": 2204.3945,
+        "fall_rate": 0.033333335,
+        "truncation_rate": 0.96666664,
+        "success_rate": 0.5,
+        "termination_reasons": {
+          "BodyContact": 1
+        },
+        "wall_time_seconds": 2.117953346,
+        "steps_per_second": 13899.267448736331
+      }
+    },
+    {
+      "policy": "ppo",
+      "scenario": "low_friction",
+      "metrics": {
+        "episodes": 30,
+        "total_steps": 24551,
+        "mean_reward": -7.4336114,
+        "std_reward": 2.286372,
+        "min_reward": -12.516373,
+        "max_reward": -0.18213432,
+        "mean_distance": 3.1604161,
+        "mean_forward_velocity": 0.21501973,
+        "mean_episode_length": 818.36664,
+        "mean_energy": 1306.935,
+        "fall_rate": 0.23333333,
+        "truncation_rate": 0.76666665,
+        "success_rate": 0.06666667,
+        "termination_reasons": {
+          "BodyContact": 7
+        },
+        "wall_time_seconds": 1.902867716,
+        "steps_per_second": 12902.105487189841
+      }
+    },
+    {
+      "policy": "ppo",
+      "scenario": "high_friction",
+      "metrics": {
+        "episodes": 30,
+        "total_steps": 28668,
+        "mean_reward": -3.9068866,
+        "std_reward": 3.2656949,
+        "min_reward": -13.9827175,
+        "max_reward": -0.3007463,
+        "mean_distance": 5.1341877,
+        "mean_forward_velocity": 0.2707369,
+        "mean_episode_length": 955.6,
+        "mean_energy": 2556.1926,
+        "fall_rate": 0.06666667,
+        "truncation_rate": 0.93333334,
+        "success_rate": 0.73333335,
+        "termination_reasons": {
+          "BodyContact": 2
+        },
+        "wall_time_seconds": 1.93654921,
+        "steps_per_second": 14803.651697547102
+      }
+    }
+  ]
+}

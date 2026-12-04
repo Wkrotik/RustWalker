@@ -1,0 +1,4 @@
+policy,scenario,episodes,mean_reward,std_reward,mean_distance,mean_forward_velocity,mean_episode_length,mean_energy,fall_rate,truncation_rate,success_rate,steps_per_second
+ppo,nominal,30,-4.990632,3.141846,4.575273,0.231958,981.266663,2204.394531,0.033333,0.966667,0.500000,13899.267
+ppo,low_friction,30,-7.433611,2.286372,3.160416,0.215020,818.366638,1306.935059,0.233333,0.766667,0.066667,12902.105
+ppo,high_friction,30,-3.906887,3.265695,5.134188,0.270737,955.599976,2556.192627,0.066667,0.933333,0.733333,14803.652

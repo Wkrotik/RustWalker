@@ -1,0 +1,27 @@
+[package]
+name = "rw-evaluation"
+description = "Deterministic policy evaluation and baseline comparison for RustWalker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = ["cpu"]
+cpu = ["burn/flex"]
+gpu = ["burn/wgpu"]
+
+[dependencies]
+rw-agent = { path = "../rw-agent" }
+rw-environment = { path = "../rw-environment" }
+rw-training = { path = "../rw-training" }
+burn.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+toml.workspace = true

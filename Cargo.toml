@@ -1,0 +1,62 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/rw-physics",
+    "crates/rw-environment",
+    "crates/rw-agent",
+    "crates/rw-rl",
+    "crates/rw-training",
+    "crates/rw-evaluation",
+    "crates/rw-visualization",
+    "apps/sim",
+    "apps/train",
+    "apps/evaluate",
+    "apps/visualize",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+# Physics. `enhanced-determinism` makes the solver use libm-backed math so that
+# results are reproducible across platforms (at a small performance cost).
+rapier2d = { version = "0.36.1", features = ["enhanced-determinism"] }
+
+# Configuration / serialization.
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.3"
+
+# Error handling / diagnostics.
+thiserror = "2.0.21"
+anyhow = "1.0.105"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
+
+# CLI.
+clap = { version = "4.6.10", features = ["derive"] }
+
+# Visualization. 2D + UI only: no 3D, no audio, no gamepad.
+bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui"] }
+
+# Reproducible random numbers. ChaCha is used explicitly instead of StdRng so
+# that a seed has a stable meaning across platforms and rand releases.
+rand = "0.10.4"
+rand_chacha = "0.10.0"
+
+# Data-parallel environment stepping. Each Rayon task owns one environment.
+rayon = "1.12.0"
+
+# Neural networks. Burn 0.22 selects the execution backend at runtime through
+# `Device`, so the same model code runs on CPU and GPU. Backend features are
+# enabled by the consumer crate (`rw-agent` exposes `cpu` and `gpu` features).
+burn = { version = "0.22.1", features = ["store"] }
+
+# Machine-readable metrics.
+serde_json = "1.0.154"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -1,0 +1,30 @@
+[package]
+name = "rw-training"
+description = "Rollout collection, PPO training loop, metrics, and checkpoints for RustWalker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = ["cpu"]
+cpu = ["burn/flex"]
+gpu = ["burn/wgpu"]
+
+[dependencies]
+rw-physics = { path = "../rw-physics" }
+rw-environment = { path = "../rw-environment" }
+rw-agent = { path = "../rw-agent" }
+rw-rl = { path = "../rw-rl" }
+
+burn.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]

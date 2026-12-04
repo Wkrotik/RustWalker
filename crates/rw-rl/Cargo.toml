@@ -1,0 +1,18 @@
+[package]
+name = "rw-rl"
+description = "PPO, GAE, and rollout utilities for RustWalker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rw-agent = { path = "../rw-agent" }
+burn.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+toml.workspace = true

@@ -1,0 +1,14 @@
+[package]
+name = "rw-train"
+description = "Train a RustWalker humanoid with PPO"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rw-training = { path = "../../crates/rw-training" }
+clap.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

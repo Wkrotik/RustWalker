@@ -1,0 +1,18 @@
+[package]
+name = "rw-environment"
+description = "Reinforcement-learning environment for the RustWalker humanoid"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rw-physics = { path = "../rw-physics" }
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+
+[dev-dependencies]
+toml.workspace = true

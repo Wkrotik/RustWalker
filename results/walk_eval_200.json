@@ -1,0 +1,80 @@
+{
+  "checkpoint": "checkpoints/walk/update_00000200",
+  "episodes_per_run": 10,
+  "seed": 10000,
+  "runs": [
+    {
+      "policy": "ppo",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 10,
+        "total_steps": 9984,
+        "mean_reward": 3.1257253,
+        "std_reward": 1.7116542,
+        "min_reward": -1.7062855,
+        "max_reward": 4.2597046,
+        "mean_distance": 2.5709853,
+        "mean_forward_velocity": 0.12874399,
+        "mean_episode_length": 998.4,
+        "mean_energy": 1127.9678,
+        "fall_rate": 0.1,
+        "truncation_rate": 0.9,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 1
+        },
+        "wall_time_seconds": 0.748433647,
+        "steps_per_second": 13339.859906111356
+      }
+    },
+    {
+      "policy": "manual",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 10,
+        "total_steps": 148,
+        "mean_reward": -5.605445,
+        "std_reward": 0.03078731,
+        "min_reward": -5.648945,
+        "max_reward": -5.547535,
+        "mean_distance": -0.10302452,
+        "mean_forward_velocity": -0.34606287,
+        "mean_episode_length": 14.8,
+        "mean_energy": 138.96375,
+        "fall_rate": 1.0,
+        "truncation_rate": 0.0,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 10
+        },
+        "wall_time_seconds": 0.004506945,
+        "steps_per_second": 32838.20858696967
+      }
+    },
+    {
+      "policy": "random",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 10,
+        "total_steps": 320,
+        "mean_reward": -6.3257833,
+        "std_reward": 0.49561673,
+        "min_reward": -7.196811,
+        "max_reward": -5.639477,
+        "mean_distance": -0.3695299,
+        "mean_forward_velocity": -0.5528947,
+        "mean_episode_length": 32.0,
+        "mean_energy": 204.18736,
+        "fall_rate": 1.0,
+        "truncation_rate": 0.0,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 8,
+          "LowTorso": 2
+        },
+        "wall_time_seconds": 0.00979133,
+        "steps_per_second": 32681.974767472853
+      }
+    }
+  ]
+}

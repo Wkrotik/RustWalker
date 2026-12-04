@@ -1,0 +1,220 @@
+{
+  "checkpoint": "checkpoints/balance/update_00000200",
+  "episodes_per_run": 20,
+  "seed": 10000,
+  "runs": [
+    {
+      "policy": "ppo",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 20000,
+        "mean_reward": 8.150425,
+        "std_reward": 0.04148967,
+        "min_reward": 8.069591,
+        "max_reward": 8.246976,
+        "mean_distance": -1.2345927,
+        "mean_forward_velocity": -0.061729632,
+        "mean_episode_length": 1000.0,
+        "mean_energy": 1626.6149,
+        "fall_rate": 0.0,
+        "truncation_rate": 1.0,
+        "success_rate": 1.0,
+        "termination_reasons": {},
+        "wall_time_seconds": 1.519037125,
+        "steps_per_second": 13166.235157024223
+      }
+    },
+    {
+      "policy": "ppo",
+      "scenario": "low_friction",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 20000,
+        "mean_reward": 8.1433935,
+        "std_reward": 0.03788473,
+        "min_reward": 8.065606,
+        "max_reward": 8.217269,
+        "mean_distance": -1.3004818,
+        "mean_forward_velocity": -0.06502409,
+        "mean_episode_length": 1000.0,
+        "mean_energy": 1621.166,
+        "fall_rate": 0.0,
+        "truncation_rate": 1.0,
+        "success_rate": 1.0,
+        "termination_reasons": {},
+        "wall_time_seconds": 1.5134703840000001,
+        "steps_per_second": 13214.66228307775
+      }
+    },
+    {
+      "policy": "ppo",
+      "scenario": "high_friction",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 20000,
+        "mean_reward": 8.154236,
+        "std_reward": 0.041024793,
+        "min_reward": 8.0794525,
+        "max_reward": 8.241338,
+        "mean_distance": -1.2156482,
+        "mean_forward_velocity": -0.060782406,
+        "mean_episode_length": 1000.0,
+        "mean_energy": 1623.5095,
+        "fall_rate": 0.0,
+        "truncation_rate": 1.0,
+        "success_rate": 1.0,
+        "termination_reasons": {},
+        "wall_time_seconds": 1.563538881,
+        "steps_per_second": 12791.495141590918
+      }
+    },
+    {
+      "policy": "manual",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 320,
+        "mean_reward": -5.3208284,
+        "std_reward": 0.0,
+        "min_reward": -5.3208284,
+        "max_reward": -5.3208284,
+        "mean_distance": -0.12450762,
+        "mean_forward_velocity": -0.38908634,
+        "mean_episode_length": 16.0,
+        "mean_energy": 92.97067,
+        "fall_rate": 1.0,
+        "truncation_rate": 0.0,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 20
+        },
+        "wall_time_seconds": 0.009553654,
+        "steps_per_second": 33495.03760550675
+      }
+    },
+    {
+      "policy": "manual",
+      "scenario": "low_friction",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 420,
+        "mean_reward": -5.5339575,
+        "std_reward": 0.0,
+        "min_reward": -5.5339575,
+        "max_reward": -5.5339575,
+        "mean_distance": -0.20395948,
+        "mean_forward_velocity": -0.48561782,
+        "mean_episode_length": 21.0,
+        "mean_energy": 329.91888,
+        "fall_rate": 1.0,
+        "truncation_rate": 0.0,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 20
+        },
+        "wall_time_seconds": 0.012368864,
+        "steps_per_second": 33956.230741966276
+      }
+    },
+    {
+      "policy": "manual",
+      "scenario": "high_friction",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 300,
+        "mean_reward": -5.4598517,
+        "std_reward": 0.0,
+        "min_reward": -5.4598517,
+        "max_reward": -5.4598517,
+        "mean_distance": -0.11439693,
+        "mean_forward_velocity": -0.38132313,
+        "mean_episode_length": 15.0,
+        "mean_energy": 142.32547,
+        "fall_rate": 1.0,
+        "truncation_rate": 0.0,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 20
+        },
+        "wall_time_seconds": 0.008956105,
+        "steps_per_second": 33496.70420344558
+      }
+    },
+    {
+      "policy": "random",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 717,
+        "mean_reward": -5.6812534,
+        "std_reward": 0.35551232,
+        "min_reward": -6.637683,
+        "max_reward": -5.2734656,
+        "mean_distance": -0.42368937,
+        "mean_forward_velocity": -0.5661006,
+        "mean_episode_length": 35.85,
+        "mean_energy": 219.91176,
+        "fall_rate": 1.0,
+        "truncation_rate": 0.0,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 17,
+          "LowTorso": 3
+        },
+        "wall_time_seconds": 0.02104474,
+        "steps_per_second": 34070.271241174756
+      }
+    },
+    {
+      "policy": "random",
+      "scenario": "low_friction",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 751,
+        "mean_reward": -5.654472,
+        "std_reward": 0.3139614,
+        "min_reward": -6.470502,
+        "max_reward": -5.270347,
+        "mean_distance": -0.419787,
+        "mean_forward_velocity": -0.55559206,
+        "mean_episode_length": 37.55,
+        "mean_energy": 223.8423,
+        "fall_rate": 1.0,
+        "truncation_rate": 0.0,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 16,
+          "LowTorso": 4
+        },
+        "wall_time_seconds": 0.024306644,
+        "steps_per_second": 30896.902098043647
+      }
+    },
+    {
+      "policy": "random",
+      "scenario": "high_friction",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 716,
+        "mean_reward": -5.679911,
+        "std_reward": 0.33618054,
+        "min_reward": -6.341703,
+        "max_reward": -5.273438,
+        "mean_distance": -0.44082087,
+        "mean_forward_velocity": -0.5752626,
+        "mean_episode_length": 35.8,
+        "mean_energy": 215.77982,
+        "fall_rate": 1.0,
+        "truncation_rate": 0.0,
+        "success_rate": 0.0,
+        "termination_reasons": {
+          "ExcessiveTilt": 15,
+          "LowTorso": 5
+        },
+        "wall_time_seconds": 0.021458742,
+        "steps_per_second": 33366.35484037228
+      }
+    }
+  ]
+}

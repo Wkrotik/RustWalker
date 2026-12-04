@@ -1,0 +1,73 @@
+# RustWalker Phase 1: balance / stand still.
+#
+# This is an experiment file for the training application. The environment
+# section uses the same schema as experiments/balance.toml; omitted fields take
+# their documented defaults. The reward suppresses forward progress so the
+# policy first learns to keep the torso upright and stationary.
+
+[run]
+name = "balance"
+seed = 0
+environments = 16
+rollout_steps = 512
+updates = 200
+checkpoint_every = 10
+log_every = 1
+parallel = true
+device = "cpu"
+checkpoint_dir = "checkpoints"
+results_dir = "results"
+
+[agent]
+hidden_sizes = [128, 128]
+activation = "relu"
+initial_log_std = -0.5
+min_log_std = -5.0
+max_log_std = 2.0
+
+[ppo]
+learning_rate = 3.0e-4
+gamma = 0.99
+gae_lambda = 0.95
+clip_range = 0.2
+entropy_coef = 0.01
+value_coef = 0.5
+max_grad_norm = 0.5
+epochs = 4
+minibatch_size = 256
+normalize_advantages = true
+seed = 0
+
+[environment]
+seed = 0
+target_velocity = 0.0
+
+[environment.reward]
+forward_progress = 0.0
+velocity_tracking = 1.0
+torso_stability = 1.0
+torso_angular_velocity = 0.05
+energy = 2.0e-4
+survival = 0.5
+fall = 5.0
+tilt_deadzone = 0.15
+max_forward_speed = 4.0
+
+[environment.episode]
+max_steps = 1000
+max_torso_tilt = 1.1
+min_torso_height = 0.55
+terminate_on_body_contact = true
+
+[environment.observation]
+torso_angle_scale = 3.1415927
+angular_velocity_scale = 10.0
+linear_velocity_scale = 5.0
+joint_angle_scale = 3.1415927
+joint_velocity_scale = 20.0
+target_velocity_scale = 3.0
+clip = 10.0
+
+[environment.reset_noise]
+linear_velocity = 0.0
+angular_velocity = 0.0

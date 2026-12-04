@@ -1,0 +1,12 @@
+{
+  "updates": 200,
+  "environment_steps": 1638400,
+  "episodes": 5089,
+  "mean_episode_reward": -2.450929,
+  "mean_episode_length": 320.32285,
+  "mean_episode_distance": -0.47931474,
+  "mean_episode_energy": 2.823311,
+  "wall_time_seconds": 362.989263227,
+  "steps_per_second": 4513.6321262907595,
+  "checkpoint": "checkpoints/balance/update_00000200"
+}

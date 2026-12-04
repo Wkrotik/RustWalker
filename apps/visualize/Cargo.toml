@@ -1,0 +1,15 @@
+[package]
+name = "rw-visualize"
+description = "Interactive RustWalker Bevy visualization"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rw-visualization = { path = "../../crates/rw-visualization" }
+rw-training = { path = "../../crates/rw-training" }
+bevy.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+tracing.workspace = true

@@ -1,0 +1,61 @@
+# RustWalker physics configuration (milestone 1).
+#
+# All values are SI: metres, kilograms, seconds, radians, newton-metres.
+# These are reasonable starting parameters, not tuned results.
+
+gravity = -9.81          # +Y is up, so gravity points down
+control_dt = 0.02        # 50 Hz control
+substeps = 4             # 200 Hz physics
+solver_iterations = 8
+contact_recycling = false # keep foot-contact observations accurate
+
+[terrain]
+friction = 0.9
+restitution = 0.0
+half_width = 50.0
+thickness = 0.2
+ground_y = 0.0
+
+[humanoid]
+linear_damping = 0.0
+angular_damping = 0.0
+friction = 0.8
+
+[humanoid.torso]
+width = 0.34
+height = 0.62
+mass = 8.0
+
+[humanoid.thigh]
+length = 0.42
+radius = 0.07
+mass = 2.0
+
+[humanoid.shin]
+length = 0.42
+radius = 0.055
+mass = 1.4
+
+[humanoid.foot]
+length = 0.24
+height = 0.07
+forward_offset = 0.06
+mass = 0.4
+
+[humanoid.hip]
+min_angle = -1.2
+max_angle = 1.2
+max_torque = 40.0
+viscous_damping = 0.5
+
+[humanoid.knee]
+min_angle = -1.9
+max_angle = 0.05
+max_torque = 30.0
+viscous_damping = 0.5
+
+[humanoid.spawn]
+x = 0.0
+hip_angle = 0.06
+knee_angle = -0.12
+clearance = 0.005
