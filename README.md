@@ -1,15 +1,46 @@
 # RustWalker
 
-RustWalker is a from-scratch 2D humanoid walking project in Rust. It combines a
-Rapier2D physics simulation, a Burn neural network, a hand-written PPO trainer,
-deterministic evaluation, and a Bevy viewer. There is no Python in the training
-or evaluation path, no pretrained policy, and no scripted gait used as the
-learned result.
+<p align="center">
+  <a href="https://github.com/Wkrotik/RustWalker/actions/workflows/ci.yml"><img src="https://github.com/Wkrotik/RustWalker/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Rust-1.90%2B-orange?style=flat-square&logo=rust" alt="Rust 1.90+">
+  <img src="https://img.shields.io/badge/Bevy-0.20-6f42c1?style=flat-square" alt="Bevy 0.20">
+  <img src="https://img.shields.io/badge/Burn-0.22-ff6b35?style=flat-square" alt="Burn 0.22">
+  <img src="https://img.shields.io/badge/Rapier-0.36-2f80ed?style=flat-square" alt="Rapier 0.36">
+  <img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-2ea44f?style=flat-square" alt="MIT OR Apache-2.0">
+</p>
 
-The project deliberately separates simulation, learning, orchestration,
-evaluation, and presentation. That is why the workspace is split into several
-small crates rather than one large binary: each boundary has an independently
-testable contract.
+<p align="center">
+  <strong>A 2D humanoid that learned to walk — built from scratch in Rust.</strong><br>
+  Rapier2D physics · Burn actor-critic · hand-written PPO · Bevy viewer
+</p>
+
+<p align="center">
+  <img src="docs/terrain.gif" alt="Terrain-tuned PPO policy walking across a hilly heightfield" width="860">
+</p>
+
+<p align="center">
+  <em>Terrain-tuned policy walking over the heightfield. The HUD reports the exact physics state, actions, and contacts; every limb pose comes from the simulator, not an animation clip.</em>
+</p>
+
+**RustWalker** is an end-to-end locomotion stack: a deterministic rigid-body
+simulator, a learned actor-critic policy, a hand-written PPO trainer, honest
+evaluation against non-learned baselines, and a live Bevy viewer. There is no
+Python in the training or evaluation path, no pretrained policy, and no
+scripted gait used as the learned result.
+
+The workspace is split into independently testable crates rather than one large
+binary: physics, environment, agent, reinforcement learning, training,
+evaluation, and visualization each have a narrow contract.
+
+## At a glance
+
+| | |
+|---|---|
+| **Task** | 2D bipedal balance, forward walking, and walking over a configurable heightfield |
+| **Learning** | One shared actor-critic trained with PPO, GAE, clipping, entropy, and 16 vectorised environments |
+| **Terrain result** | 86% hilly-terrain success and 2% falls after 200 fine-tuning updates, versus 12% / 72% zero-shot |
+| **Stack** | Rust 2024, Rapier2D, Burn, Bevy, Rayon; no Python or pretrained weights |
+| **Size** | 7 library crates, 4 binaries, ~8.4k lines of Rust; all results checked in under `results/` |
 
 ## Highlights
 
@@ -41,6 +72,9 @@ Prerequisites: Rust 1.90 or newer and a working GPU/display for the viewer.
 The training and evaluation commands are CPU-only by default.
 
 ```bash
+git clone https://github.com/Wkrotik/RustWalker.git
+cd RustWalker
+
 # Build everything.
 cargo build --release
 
@@ -106,6 +140,13 @@ simulation without creating a window and prints a deterministic summary, which
 is useful for CI and remote machines. A virtual display such as `xvfb-run` is
 still required if you want to render on a host without a compositor.
 
+## Gallery
+
+| Balance policy | Terrain policy |
+|:---:|:---:|
+| <img src="docs/balance.png" alt="Balance policy standing in the Bevy viewer" width="420"> | <img src="docs/terrain.png" alt="Terrain policy walking across the hilly heightfield" width="420"> |
+| Learned balance, flat ground | Learned walking, 257-point heightfield |
+
 ## Workspace layout
 
 ```text
@@ -121,22 +162,25 @@ apps/train              PPO training CLI
 apps/evaluate           evaluation CLI
 apps/visualize          interactive viewer
 experiments/            checked-in TOML experiment definitions
+docs/                   README screenshots, chart, and demo GIF
 ```
 
 Dataflow:
 
-```text
-EnvConfig -> Environment -> observation (17 f32)
-                            |
-                     Agent (tanh-Gaussian)
-                            |
-                     action (4 f32) -> Rapier substeps
-                            |
-                      reward + next state
-                            |
-             RolloutBatch -> GAE -> PPO -> updated Agent
-                            |
-                 metrics / checkpoint / evaluation
+```mermaid
+flowchart TD
+    C["EnvConfig"] --> E["Environment"]
+    E --> O["17-d observation"]
+    O --> A["Actor-critic"]
+    A --> P["Rapier2D substeps"]
+    P --> R["Reward + termination"]
+    R --> E
+    E --> B["Rollout batch"]
+    B --> G["GAE + PPO"]
+    G --> A
+    A --> K["Checkpoint"]
+    K --> X["Evaluator"]
+    K --> V["Bevy viewer"]
 ```
 
 ## Simulation
@@ -389,6 +433,16 @@ consistent, and it also improves nominal flat-ground success from 68% to 86%:
 the uneven terrain acts as a regulariser rather than erasing the gait. Low
 friction is still the limiting case on both surfaces.
 
+<p align="center">
+  <img src="docs/terrain-training.svg" alt="Terrain fine-tuning learning curve over 200 PPO updates" width="860">
+</p>
+
+<p align="center">
+  <em>Terrain fine-tuning from the flat walker. Thin lines are per-update values;
+  bold lines are 5-update moving averages. Generated directly from
+  <code>results/walk_terrain/metrics.jsonl</code>.</em>
+</p>
+
 ## Limitations and next work
 
 - Ankles are not modelled; the foot is rigidly attached to the shin.
@@ -409,4 +463,5 @@ friction is still the limiting case on both surfaces.
 
 ## License
 
-MIT OR Apache-2.0.
+Licensed under either the [MIT License](LICENSE-MIT) or the
+[Apache License 2.0](LICENSE-APACHE), at your option.
