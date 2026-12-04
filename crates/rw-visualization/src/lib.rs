@@ -360,13 +360,31 @@ fn setup_scene(
         CameraRig,
     ));
 
-    let ground = viewer.environment.simulation().ground_y();
-    commands.spawn((
-        Mesh2d(meshes.add(Rectangle::new(200.0, 0.2))),
-        MeshMaterial2d(materials.add(Color::srgb(0.20, 0.23, 0.26))),
-        Transform::from_xyz(0.0, ground - 0.1, GROUND_Z),
-        Name::new("ground"),
-    ));
+    let terrain = &viewer.environment.simulation().config.terrain;
+    let points = terrain.surface_points();
+    let segment_mesh = meshes.add(Rectangle::new(1.0, 1.0));
+    let segment_material = materials.add(Color::srgb(0.20, 0.23, 0.26));
+    for pair in points.windows(2) {
+        let [x0, y0] = pair[0];
+        let [x1, y1] = pair[1];
+        let dx = x1 - x0;
+        let dy = y1 - y0;
+        let length = dx.hypot(dy);
+        let angle = dy.atan2(dx);
+        let normal = Vec2::new(-angle.sin(), angle.cos());
+        let centre =
+            Vec2::new((x0 + x1) * 0.5, (y0 + y1) * 0.5) - normal * (terrain.thickness * 0.5);
+        commands.spawn((
+            Mesh2d(segment_mesh.clone()),
+            MeshMaterial2d(segment_material.clone()),
+            Transform {
+                translation: Vec3::new(centre.x, centre.y, GROUND_Z),
+                rotation: Quat::from_rotation_z(angle),
+                scale: Vec3::new(length, terrain.thickness, 1.0),
+            },
+            Name::new("ground segment"),
+        ));
+    }
 
     let humanoid = &viewer.environment.simulation().humanoid;
     let config = &humanoid.config;
@@ -550,7 +568,7 @@ fn camera_follow(
 ) {
     let torso = viewer.environment.simulation().measure().torso_position;
     let target_x = torso[0] + 0.8;
-    let target_y = 1.15;
+    let target_y = viewer.environment.simulation().surface_y(torso[0]) + 1.15;
     for mut transform in &mut query {
         let blend = (time.delta_secs() * 4.0).min(1.0);
         transform.translation.x += (target_x - transform.translation.x) * blend;
@@ -560,8 +578,8 @@ fn camera_follow(
 
 fn draw_gizmos(mut gizmos: Gizmos, viewer: Res<Viewer>) {
     let state = viewer.environment.measure();
-    let ground = viewer.environment.simulation().ground_y();
     let x = state.torso_position[0];
+    let ground = viewer.environment.simulation().surface_y(x);
     let direction = Color::srgb(0.55, 0.85, 0.65);
     gizmos.line_2d(
         Vec2::new(x, ground + 0.02),

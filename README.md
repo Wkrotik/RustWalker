@@ -11,13 +11,26 @@ evaluation, and presentation. That is why the workspace is split into several
 small crates rather than one large binary: each boundary has an independently
 testable contract.
 
+## Highlights
+
+- A single neural policy learns standing, forward walking, and walking over a
+  configurable hilly heightfield; there is no scripted gait in the reported
+  results.
+- The terrain-tuned policy succeeds in 86% of nominal hilly episodes (2% falls),
+  compared with 12% success (72% falls) for the flat-ground policy transferred
+  zero-shot to the same terrain.
+- 16 vectorised environments, GAE, clipped PPO, deterministic evaluation, and
+  checkpoint resume are implemented from scratch.
+- The Bevy viewer replays policies, follows a live training run, and hot-reloads
+  new checkpoints without restarting.
+
 ## Status
 
 | Phase | Task | Result |
 |---|---|---|
 | 1 | Stand and balance | Learned. 100% success over 20 episodes, 0% falls, full 20 s horizon. |
 | 2 | Forward walking | Partially learned. The best checkpoint reaches 0.299 m/s nominally (68% success at the 0.4 m/s target), 0.351 m/s on high friction, but only 0.210 m/s on low friction. |
-| 3 | Terrain curriculum | Not implemented yet. Flat-ground training, friction evaluation, and reset-state randomisation exist. |
+| 3 | Hilly terrain | Implemented and fine-tuned. The terrain policy succeeds in 86% of nominal hilly episodes (2% falls), up from 12% (72% falls) for the flat policy zero-shot. Low friction remains difficult. |
 
 All reported numbers come from `rw-evaluate` output in `results/`. No result is
 hand-entered or estimated.
@@ -58,6 +71,18 @@ cargo run --release --bin rw-evaluate -- \
   --episodes 50 --policies ppo,manual,random --friction-suite \
   --output results/walk_speed_500
 
+# Fine-tune the flat-ground walker on hilly terrain.
+cargo run --release --bin rw-train -- \
+  --config experiments/train_walk_terrain.toml \
+  --init-from checkpoints/walk_speed/update_00000500
+
+# Evaluate the terrain policy on hills and friction variations.
+cargo run --release --bin rw-evaluate -- \
+  --config experiments/train_walk_terrain.toml \
+  --checkpoint checkpoints/walk_terrain/update_00000200 \
+  --episodes 50 --policies ppo --friction-suite \
+  --output results/walk_terrain_200
+
 # Watch the balance policy.
 cargo run --release --bin rw-visualize -- \
   --mode playback --checkpoint checkpoints/balance/update_00000200
@@ -65,6 +90,10 @@ cargo run --release --bin rw-visualize -- \
 # Watch the walking policy.
 cargo run --release --bin rw-visualize -- \
   --mode playback --checkpoint checkpoints/walk_speed/update_00000500
+
+# Watch the terrain policy.
+cargo run --release --bin rw-visualize -- \
+  --mode playback --checkpoint checkpoints/walk_terrain/update_00000200
 
 # Headless smoke test (no window or display required).
 cargo run --release --bin rw-visualize -- \
@@ -126,6 +155,22 @@ and substeps are all explicit configuration values.
 - The world is rebuilt on reset. This removes residual contact manifolds and
   warm-start impulses that would otherwise make an episode depend on the
   previous one.
+
+### Terrain
+
+Terrain is one Rapier heightfield collider sampled at 257 points. The default
+profile is flat. The hilly profile starts with a 2 m flat apron, smoothly ramps
+in, and then follows
+
+```text
+h(x) = A * smoothstep((x - start) / ramp) * sin(2*pi*(x - start) / wavelength)
+```
+
+The checked-in terrain experiment uses `A = 0.16 m`, `wavelength = 4.0 m`, and a
+2 m ramp. Positions, contacts, torso height, and potential energy are measured
+relative to the local surface, so the same observation and reward code works on
+flat ground and hills. The viewer draws the same sampled points that the
+collider uses.
 
 ### Observation (17 values)
 
@@ -192,6 +237,19 @@ Seeds are explicit and SplitMix64-derived. A fresh run with the same seed
 materializes identical initial parameters. Resume restores the policy, optimizer,
 update counter, step counter, episode counter, and configuration.
 
+### Why PPO rather than a population method?
+
+The 16 environments are parallel data collectors for one shared policy. They are
+not 16 competing individuals: every step is used to estimate the gradient for the
+same actor-critic, and there is no parent selection, mutation, or generation
+replacement. A population/evolutionary method such as CMA-ES or a genetic
+algorithm would instead maintain many parameter vectors, rank whole episodes, and
+recombine the winners; that is a different algorithm family, not a configuration
+switch. PPO is used here because it is the standard sample-efficient baseline for
+continuous control and because its components (GAE, importance ratios, clipping,
+value bootstrapping) are all implemented explicitly rather than hidden in a
+library.
+
 ### Checkpoints
 
 ```text
@@ -229,8 +287,9 @@ Task success is defined as: survive the episode and, for a moving target, reach
 at least half the target mean velocity. For a balance target, survive without
 drifting faster than 0.25 m/s.
 
-The friction suite evaluates nominal, low, and high ground friction. Reports are
-written as JSON, CSV, and Markdown beside the requested output path.
+The friction suite evaluates nominal, low, and high ground friction using the
+terrain profile from the experiment config. Reports are written as JSON, CSV, and
+Markdown beside the requested output path.
 
 ## Visualization
 
@@ -268,9 +327,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```
 
-Tests cover physics invariants, joint limits, reset determinism, observation
-bounds, reward components, PPO clipping and GAE, checkpoint round-trips,
-training resume, evaluation aggregates, and the no-checkpoint viewer path.
+Tests cover physics invariants, joint limits, heightfield collision, reset
+determinism, observation bounds, reward components, PPO clipping and GAE,
+checkpoint round-trips, training resume, evaluation aggregates, and the
+no-checkpoint viewer path.
 
 Determinism guarantees apply to the same binary, platform, and thread count.
 Rapier is built with `enhanced-determinism`; environment resets rebuild the
@@ -301,18 +361,42 @@ policy/scenario:
 | manual | nominal | -9.318 | -0.104 m | -0.342 m/s | 15.1 | 100% | 0% |
 | random | nominal | -12.751 | -0.440 m | -0.587 m/s | 35.8 | 100% | 0% |
 
-The walking policy is a genuine learned forward gait, not a scripted animation.
-It clears the 0.2 m/s success threshold in 68% of nominal and 92% of high-friction
-episodes. Low friction remains the weak point: the policy reaches 0.210 m/s but
-falls in 10% of episodes and succeeds only 10% of the time. The remaining work is
-robustness and terrain generalisation, not a claim that walking is solved.
+The flat-ground walking policy is a genuine learned forward gait, not a scripted
+animation. It clears the 0.2 m/s success threshold in 68% of nominal and 92% of
+high-friction episodes. Low friction remains the weak point: the policy reaches
+0.210 m/s but falls in 10% of episodes and succeeds only 10% of the time.
+
+### Hilly terrain
+
+`checkpoints/walk_speed/update_00000500` was transferred zero-shot to the hilly
+terrain, then fine-tuned for 200 PPO updates to produce
+`checkpoints/walk_terrain/update_00000200`. Each row below is 50 episodes with
+the same evaluation seed and the terrain profile from the experiment config.
+
+| checkpoint | terrain | friction | reward | distance | velocity | length | energy | fall rate | success |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| flat walker | hills | nominal | -9.747 | 3.844 m | 0.286 m/s | 750.3 | 1833.82 J | 72% | 12% |
+| terrain-tuned | hills | nominal | -3.573 | 4.557 m | 0.222 m/s | 981.0 | 2322.43 J | 2% | 86% |
+| terrain-tuned | hills | low | -7.105 | 2.470 m | 0.134 m/s | 960.5 | 1254.49 J | 8% | 4% |
+| terrain-tuned | hills | high | -2.930 | 4.993 m | 0.250 m/s | 1000.0 | 2647.01 J | 0% | 98% |
+| terrain-tuned | flat | nominal | -3.235 | 5.953 m | 0.298 m/s | 1000.0 | 3238.43 J | 0% | 86% |
+| terrain-tuned | flat | low | -10.103 | 2.785 m | 0.139 m/s | 1000.0 | 1306.38 J | 0% | 4% |
+| terrain-tuned | flat | high | -2.201 | 6.481 m | 0.324 m/s | 1000.0 | 3594.53 J | 0% | 96% |
+
+Fine-tuning cuts the hilly fall rate from 72% to 2% and raises terrain success
+from 12% to 86%. It is slightly slower than the flat specialist but much more
+consistent, and it also improves nominal flat-ground success from 68% to 86%:
+the uneven terrain acts as a regulariser rather than erasing the gait. Low
+friction is still the limiting case on both surfaces.
 
 ## Limitations and next work
 
 - Ankles are not modelled; the foot is rigidly attached to the shin.
-- Phase 2 walking is reliable on nominal and high friction, but not yet on low friction (10% success).
-- Terrain is a flat finite slab. Slopes, steps, obstacles, and friction patches
-  are designed for in the collision groups but not implemented.
+- Walking is reliable on nominal and high friction, but low friction remains the
+  weak point (4% success for the terrain policy).
+- Terrain is a smooth finite heightfield. There are no steps, gaps, obstacles, or
+  spatially varying friction patches yet, and the terrain profile is fixed rather
+  than curriculum-scheduled.
 - Domain randomisation currently covers reset velocity only. Mass, motor
   strength, latency, and sensor noise are not randomised.
 - The viewer's `training` mode tails the last metric and hot-reloads new

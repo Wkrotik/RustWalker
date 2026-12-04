@@ -1,0 +1,31 @@
+{
+  "checkpoint": "checkpoints/walk_speed/update_00000500",
+  "episodes_per_run": 20,
+  "seed": 10000,
+  "runs": [
+    {
+      "policy": "ppo",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 20,
+        "total_steps": 14673,
+        "mean_reward": -9.444567,
+        "std_reward": 2.5988717,
+        "min_reward": -13.243137,
+        "max_reward": -2.8682342,
+        "mean_distance": 3.8051543,
+        "mean_forward_velocity": 0.2926698,
+        "mean_episode_length": 733.65,
+        "mean_energy": 1833.3425,
+        "fall_rate": 0.7,
+        "truncation_rate": 0.3,
+        "success_rate": 0.2,
+        "termination_reasons": {
+          "BodyContact": 14
+        },
+        "wall_time_seconds": 1.225429,
+        "steps_per_second": 11973.765921975079
+      }
+    }
+  ]
+}

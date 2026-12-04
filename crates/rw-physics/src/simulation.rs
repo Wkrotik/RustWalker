@@ -177,8 +177,12 @@ impl Simulation {
     /// Current robot state.
     pub fn measure(&self) -> RobotState {
         let contacts = self.ground_contacts();
-        self.humanoid
-            .state(&self.world, contacts, self.config.terrain.ground_y)
+        let torso_x = self.world.bodies[self.humanoid.torso].translation().x;
+        self.humanoid.state(
+            &self.world,
+            contacts,
+            self.config.terrain.surface_y(torso_x),
+        )
     }
 
     /// Current terrain contact flags.
@@ -200,7 +204,6 @@ impl Simulation {
     /// Current mechanical energy and last actuator usage.
     pub fn energy(&self) -> EnergyMetrics {
         let gravity = -self.world.gravity.y;
-        let ground_y = self.config.terrain.ground_y;
         let mut kinetic = 0.0;
         let mut potential = 0.0;
 
@@ -212,7 +215,8 @@ impl Simulation {
             let angular_velocity = body.angvel();
             kinetic += 0.5 * mass * (velocity.x * velocity.x + velocity.y * velocity.y)
                 + 0.5 * inertia * angular_velocity * angular_velocity;
-            potential += mass * gravity * (body.translation().y - ground_y);
+            let surface = self.config.terrain.surface_y(body.translation().x);
+            potential += mass * gravity * (body.translation().y - surface);
         }
 
         EnergyMetrics {
@@ -224,9 +228,15 @@ impl Simulation {
         }
     }
 
-    /// Terrain surface height.
+    /// Flat baseline height. For the local surface under a point, use
+    /// [`Self::surface_y`].
     pub fn ground_y(&self) -> f32 {
         self.config.terrain.ground_y
+    }
+
+    /// Terrain surface height at world x.
+    pub fn surface_y(&self, x: f32) -> f32 {
+        self.config.terrain.surface_y(x)
     }
 
     /// Collider handle of the ground, for contact queries.

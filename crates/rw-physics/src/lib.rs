@@ -11,8 +11,8 @@ pub mod simulation;
 pub mod terrain;
 
 pub use config::{
-    FootConfig, HumanoidConfig, JointConfig, LimbConfig, PhysicsConfig, SpawnConfig, TerrainConfig,
-    TorsoConfig,
+    FootConfig, HumanoidConfig, JointConfig, LimbConfig, PhysicsConfig, SpawnConfig,
+    TERRAIN_SAMPLES, TerrainConfig, TerrainProfile, TorsoConfig,
 };
 pub use error::PhysicsError;
 pub use humanoid::{

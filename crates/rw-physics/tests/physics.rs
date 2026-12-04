@@ -3,7 +3,9 @@
 //! These tests exercise the public simulation API rather than Rapier internals,
 //! so they also catch mistakes in configuration plumbing and unit conversions.
 
-use rw_physics::{JointId, PhysicsConfig, Simulation, sanitize_action, spawn_pose, wrap_angle};
+use rw_physics::{
+    JointId, PhysicsConfig, Simulation, TerrainProfile, sanitize_action, spawn_pose, wrap_angle,
+};
 
 fn approx(a: f32, b: f32, eps: f32) -> bool {
     (a - b).abs() <= eps
@@ -317,4 +319,36 @@ fn checked_in_physics_config_parses_and_validates() {
     config.validate().expect("sample config must validate");
     let sim = Simulation::new(config).expect("sample config must build a simulation");
     assert!(sim.config.humanoid.total_mass() > 0.0);
+}
+
+#[test]
+fn hilly_terrain_has_flat_spawn_and_supports_feet() {
+    let mut config = PhysicsConfig::default();
+    config.terrain.profile = TerrainProfile::Hills {
+        amplitude: 0.16,
+        wavelength: 4.0,
+        start: 2.0,
+        ramp: 2.0,
+    };
+
+    let mut sim = Simulation::new(config).expect("hilly config must be valid");
+    assert!(approx(sim.surface_y(0.0), 0.0, 1e-6));
+    assert!(
+        sim.surface_y(3.0) > 0.05,
+        "the first hill should rise above the spawn apron"
+    );
+
+    let mut touched_ground = false;
+    for _ in 0..120 {
+        sim.step(&[0.0; JointId::COUNT]);
+        let contacts = sim.ground_contacts();
+        touched_ground |= contacts.left_foot || contacts.right_foot;
+    }
+    let state = sim.measure();
+    assert!(touched_ground, "feet must collide with the heightfield");
+    assert!(state.torso_height.is_finite());
+    assert!(
+        state.torso_position[1] > sim.surface_y(state.torso_position[0]) - 0.1,
+        "the torso must stay above the local terrain surface"
+    );
 }

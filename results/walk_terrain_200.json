@@ -1,0 +1,77 @@
+{
+  "checkpoint": "checkpoints/walk_terrain/update_00000200",
+  "episodes_per_run": 50,
+  "seed": 10000,
+  "runs": [
+    {
+      "policy": "ppo",
+      "scenario": "nominal",
+      "metrics": {
+        "episodes": 50,
+        "total_steps": 49051,
+        "mean_reward": -3.5731483,
+        "std_reward": 2.3770206,
+        "min_reward": -10.843971,
+        "max_reward": -0.90659493,
+        "mean_distance": 4.557175,
+        "mean_forward_velocity": 0.2221902,
+        "mean_episode_length": 981.02,
+        "mean_energy": 2322.4304,
+        "fall_rate": 0.02,
+        "truncation_rate": 0.98,
+        "success_rate": 0.86,
+        "termination_reasons": {
+          "LowTorso": 1
+        },
+        "wall_time_seconds": 4.020605103,
+        "steps_per_second": 12199.904925604427
+      }
+    },
+    {
+      "policy": "ppo",
+      "scenario": "low_friction",
+      "metrics": {
+        "episodes": 50,
+        "total_steps": 48025,
+        "mean_reward": -7.10505,
+        "std_reward": 1.8201717,
+        "min_reward": -14.280285,
+        "max_reward": -2.350893,
+        "mean_distance": 2.4696343,
+        "mean_forward_velocity": 0.13400084,
+        "mean_episode_length": 960.5,
+        "mean_energy": 1254.4905,
+        "fall_rate": 0.08,
+        "truncation_rate": 0.92,
+        "success_rate": 0.04,
+        "termination_reasons": {
+          "BodyContact": 4
+        },
+        "wall_time_seconds": 4.349265672,
+        "steps_per_second": 11042.093912353672
+      }
+    },
+    {
+      "policy": "ppo",
+      "scenario": "high_friction",
+      "metrics": {
+        "episodes": 50,
+        "total_steps": 50000,
+        "mean_reward": -2.9300978,
+        "std_reward": 1.6151679,
+        "min_reward": -7.107436,
+        "max_reward": -0.6432928,
+        "mean_distance": 4.9929485,
+        "mean_forward_velocity": 0.24964742,
+        "mean_episode_length": 1000.0,
+        "mean_energy": 2647.0146,
+        "fall_rate": 0.0,
+        "truncation_rate": 1.0,
+        "success_rate": 0.98,
+        "termination_reasons": {},
+        "wall_time_seconds": 4.171972309,
+        "steps_per_second": 11984.739182505442
+      }
+    }
+  ]
+}

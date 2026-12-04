@@ -1,0 +1,12 @@
+{
+  "updates": 200,
+  "environment_steps": 1638400,
+  "episodes": 1755,
+  "mean_episode_reward": -5.4043975,
+  "mean_episode_length": 929.6057,
+  "mean_episode_distance": 4.547615,
+  "mean_episode_energy": 2.783584,
+  "wall_time_seconds": 360.789224052,
+  "steps_per_second": 4541.15558552231,
+  "checkpoint": "checkpoints/walk_terrain/update_00000200"
+}

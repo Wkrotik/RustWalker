@@ -79,7 +79,93 @@ impl PhysicsConfig {
     }
 }
 
-/// A flat ground plane.
+/// Ground surface profile.
+///
+/// The collision geometry is sampled from this profile into a single Rapier
+/// heightfield. `Flat` is the phase-1 baseline; `Hills` creates a smooth,
+/// deterministic course that begins after a flat spawn apron. All heights are
+/// relative to [`TerrainConfig::ground_y`].
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum TerrainProfile {
+    /// A perfectly flat surface.
+    #[default]
+    Flat,
+    /// Smooth sinusoidal hills, ramped in after `start` metres.
+    Hills {
+        /// Peak-to-centre amplitude in metres.
+        amplitude: f32,
+        /// Distance between successive hill crests in metres.
+        wavelength: f32,
+        /// Flat distance before the first hill begins, in metres.
+        start: f32,
+        /// Distance over which the hill envelope ramps in, in metres.
+        ramp: f32,
+    },
+}
+
+impl TerrainProfile {
+    /// Terrain height at world x, relative to `ground_y`.
+    ///
+    /// This is the analytic profile. [`TerrainConfig::surface_y`] applies the
+    /// same linear sampling as the physics heightfield.
+    pub fn height_at(&self, x: f32) -> f32 {
+        match self {
+            Self::Flat => 0.0,
+            Self::Hills {
+                amplitude,
+                wavelength,
+                start,
+                ramp,
+            } => {
+                if x <= *start {
+                    return 0.0;
+                }
+                let t = ((x - start) / ramp).clamp(0.0, 1.0);
+                let envelope = t * t * (3.0 - 2.0 * t);
+                let phase = std::f32::consts::TAU * (x - start) / wavelength;
+                amplitude * envelope * phase.sin()
+            }
+        }
+    }
+
+    fn validate(&self) -> Result<(), PhysicsError> {
+        if let Self::Hills {
+            amplitude,
+            wavelength,
+            start,
+            ramp,
+        } = self
+        {
+            if !amplitude.is_finite() || *amplitude < 0.0 {
+                return Err(PhysicsError::config(
+                    "terrain.profile.amplitude must be non-negative and finite",
+                ));
+            }
+            if !wavelength.is_finite() || *wavelength <= 0.0 {
+                return Err(PhysicsError::config(
+                    "terrain.profile.wavelength must be positive and finite",
+                ));
+            }
+            if !start.is_finite() || *start < 0.0 {
+                return Err(PhysicsError::config(
+                    "terrain.profile.start must be non-negative and finite",
+                ));
+            }
+            if !ramp.is_finite() || *ramp <= 0.0 {
+                return Err(PhysicsError::config(
+                    "terrain.profile.ramp must be positive and finite",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Number of height samples used to build the terrain heightfield.
+pub const TERRAIN_SAMPLES: usize = 257;
+
+/// A finite ground surface, flat or hilly.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct TerrainConfig {
@@ -88,12 +174,15 @@ pub struct TerrainConfig {
     /// Coefficient of restitution of the ground. Kept at zero by default: a
     /// bouncy floor rewards hopping rather than walking.
     pub restitution: f32,
-    /// Half-width of the ground slab in metres.
+    /// Half-width of the ground in metres.
     pub half_width: f32,
-    /// Vertical thickness of the ground slab in metres.
+    /// Vertical thickness of the ground slab in metres. Used by the viewer;
+    /// physics uses a heightfield surface.
     pub thickness: f32,
-    /// World-space Y coordinate of the ground surface.
+    /// World-space Y coordinate of the flat baseline surface.
     pub ground_y: f32,
+    /// Shape of the surface above the baseline.
+    pub profile: TerrainProfile,
 }
 
 impl Default for TerrainConfig {
@@ -104,6 +193,7 @@ impl Default for TerrainConfig {
             half_width: 50.0,
             thickness: 0.2,
             ground_y: 0.0,
+            profile: TerrainProfile::Flat,
         }
     }
 }
@@ -129,7 +219,37 @@ impl TerrainConfig {
         if !self.ground_y.is_finite() {
             return Err(PhysicsError::config("terrain.ground_y must be finite"));
         }
-        Ok(())
+        self.profile.validate()
+    }
+
+    /// x coordinate of one heightfield sample.
+    pub fn sample_x(&self, index: usize) -> f32 {
+        let t = index as f32 / (TERRAIN_SAMPLES - 1) as f32;
+        -self.half_width + t * 2.0 * self.half_width
+    }
+
+    /// World-space surface height at one heightfield sample.
+    pub fn sample_y(&self, index: usize) -> f32 {
+        self.ground_y + self.profile.height_at(self.sample_x(index))
+    }
+
+    /// World-space terrain height at `x`, linearly interpolated between the
+    /// same samples used by the collider.
+    pub fn surface_y(&self, x: f32) -> f32 {
+        let width = 2.0 * self.half_width;
+        let t = ((x + self.half_width) / width).clamp(0.0, 1.0);
+        let position = t * (TERRAIN_SAMPLES - 1) as f32;
+        let lower = position.floor() as usize;
+        let upper = (lower + 1).min(TERRAIN_SAMPLES - 1);
+        let blend = position - lower as f32;
+        self.sample_y(lower) * (1.0 - blend) + self.sample_y(upper) * blend
+    }
+
+    /// Polyline of world-space surface points for rendering.
+    pub fn surface_points(&self) -> Vec<[f32; 2]> {
+        (0..TERRAIN_SAMPLES)
+            .map(|index| [self.sample_x(index), self.sample_y(index)])
+            .collect()
     }
 }
 

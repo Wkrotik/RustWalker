@@ -1,0 +1,2 @@
+policy,scenario,episodes,mean_reward,std_reward,mean_distance,mean_forward_velocity,mean_episode_length,mean_energy,fall_rate,truncation_rate,success_rate,steps_per_second
+ppo,nominal,50,-9.747373,2.418304,3.843827,0.285607,750.340027,1833.816895,0.720000,0.280000,0.120000,11978.368
