@@ -60,7 +60,7 @@ evaluation, and visualization each have a narrow contract.
 | Phase | Task | Result |
 |---|---|---|
 | 1 | Stand and balance | Learned. 100% success over 20 episodes, 0% falls, full 20 s horizon. |
-| 2 | Forward walking | Partially learned. The best checkpoint reaches 0.299 m/s nominally (68% success at the 0.4 m/s target), 0.351 m/s on high friction, but only 0.210 m/s on low friction. |
+| 2 | Forward walking | Partially learned. The best checkpoint reaches 0.299 m/s nominally and clears the 0.2 m/s success threshold in 68% of episodes (the commanded target is 0.4 m/s); it reaches 0.351 m/s on high friction but only 0.210 m/s on low friction. |
 | 3 | Hilly terrain | Implemented and fine-tuned. The terrain policy succeeds in 86% of nominal hilly episodes (2% falls), up from 12% (72% falls) for the flat policy zero-shot. Low friction remains difficult. |
 
 All reported numbers come from `rw-evaluate` output in `results/`. No result is
